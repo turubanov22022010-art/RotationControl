@@ -17,7 +17,6 @@ import android.os.IBinder;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.WindowManager;
-import android.view.View;
 import android.widget.TextView;
 import android.graphics.drawable.GradientDrawable;
 
@@ -78,19 +77,14 @@ public class RotationService extends Service implements SensorEventListener {
             upsideDownSince = 0;
         }
 
-        boolean autoRotate;
-        int userRotation;
-        try {
-            autoRotate = Settings.System.getInt(getContentResolver(),
-                    Settings.System.ACCELEROMETER_ROTATION, 1) != 0;
-            userRotation = Settings.System.getInt(getContentResolver(),
-                    Settings.System.USER_ROTATION, 0);
-        } catch (Settings.SettingNotFoundException e) {
-            hideSuggestion();
-            return;
-        }
+        // getInt(..., defaultValue) returns the default instead of throwing.
+        // Never change ACCELEROMETER_ROTATION; only offer a manual 180-degree action
+        // while Android auto-rotate is disabled.
+        boolean autoRotate = Settings.System.getInt(getContentResolver(),
+                Settings.System.ACCELEROMETER_ROTATION, 1) != 0;
+        int userRotation = Settings.System.getInt(getContentResolver(),
+                Settings.System.USER_ROTATION, 0);
 
-        // Do not interfere with Android auto-rotate. Offer a manual action only when locked.
         boolean shouldShow = upsideDown && !autoRotate && userRotation != 2
                 && now - upsideDownSince >= 450;
         if (shouldShow) showSuggestion(); else hideSuggestion();
