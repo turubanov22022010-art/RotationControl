@@ -59,7 +59,7 @@ public class RotationService extends Service implements SensorEventListener {
     @Override public void onSensorChanged(SensorEvent event) {
         float x = event.values[0], y = event.values[1];
         int next = -1;
-        if (Math.abs(y) > Math.abs(x) && Math.abs(y) > 7.0f) next = y < 0 ? 0 : 2;
+        if (Math.abs(y) > Math.abs(x) && Math.abs(y) > 7.0f) next = y > 0 ? 0 : 2;
         else if (Math.abs(x) > 7.0f) next = x < 0 ? 1 : 3;
         if (next < 0 || next == currentRotation) return;
         long now = System.currentTimeMillis();
